@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# napad/e6/m6-preveri.sh glas-b|glas      (as root, on the production host)
+# napad/e6/preveri-gostitelja.sh glas-b|glas      (as root, on the production VM)
 #
 # E6, part 2: the host's own view. The ufw rules, what Docker publishes,
 # and whether postgres answers from inside the nginx container's network
 # (an attacker who took over the proxy).
 set -Eeuo pipefail
-project=${1:?usage: m6-preveri.sh glas-b|glas}
+project=${1:?usage: preveri-gostitelja.sh glas-b|glas}
 
 echo "--- ufw"
 ufw status verbose | sed -n '1,30p'

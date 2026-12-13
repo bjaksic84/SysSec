@@ -1,5 +1,7 @@
 # Runbook
 
+A short version. The detailed guide, with every command and the shell it runs in, is kept with the paper; the scripts below are the same.
+
 Values used below. Fill them in once:
 
 | Name | Meaning | Example |
@@ -68,7 +70,7 @@ sudo ~/SysSec/deploy/host/prepare-vm.sh   # open the login URL it prints; note T
     `gh workflow run deploy.yml -R bjaksic84/SysSec-baseline`, then
     `curl -sk https://VM_LAN/`. Take a screenshot of the page.
 11. **E6-B**: Mac `SysSec/napad/e6/skeniraj.sh VM_LAN`; VM
-    `sudo ~/SysSec/napad/e6/m6-preveri.sh glas-b`.
+    `sudo ~/SysSec/napad/e6/preveri-gostitelja.sh glas-b`.
 12. **Cost B**: 5 times `gh workflow run ci.yml` and 5 times
     `gh workflow run release.yml` (`-R bjaksic84/SysSec-baseline`), one after
     another.
@@ -76,7 +78,7 @@ sudo ~/SysSec/deploy/host/prepare-vm.sh   # open the login URL it prints; note T
 14. **Teardown**: VM `sudo ~/SysSec/deploy/host/teardown-baseline.sh`.
     In Tailscale, revoke the auth key and remove the `github-*` and
     `e4-napadalec` machines. Mac:
-    `for s in SSH_KEY TS_AUTHKEY POSTGRES_PASSWORD VALKEY_PASSWORD GLAS_SECRET_KEYS; do gh secret delete $s -R bjaksic84/SysSec-baseline; done; rm ~/syssec-lab/b_deploy ~/syssec-lab/b_ts_authkey`.
+    `for s in SSH_KEY TS_AUTHKEY POSTGRES_PASSWORD VALKEY_PASSWORD GLAS_SECRET_KEYS; do gh secret delete $s -R bjaksic84/SysSec-baseline; done; rm ~/syssec-lab/b_ts_authkey`.
     Revoke the E3 token.
 
 ## Z: hardened

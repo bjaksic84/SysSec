@@ -31,6 +31,8 @@ command -v ufw >/dev/null || apt-get install -y ufw
 command -v sshd >/dev/null || apt-get install -y openssh-server
 
 id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
+# No password at all ('*'): the key is the only way in.
+usermod -p '*' deploy
 usermod -aG docker deploy
 install -d -m 0700 -o deploy -g deploy /home/deploy/.ssh
 install -m 0600 -o deploy -g deploy "$pubkey" /home/deploy/.ssh/authorized_keys

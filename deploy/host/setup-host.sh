@@ -38,7 +38,7 @@ fi
 
 # The deploy user.
 id deploy >/dev/null 2>&1 || useradd --create-home --shell /bin/bash deploy
-passwd -l deploy >/dev/null
+usermod -p '*' deploy
 gpasswd -d deploy docker >/dev/null 2>&1 || true
 rm -f /home/deploy/.ssh/authorized_keys
 

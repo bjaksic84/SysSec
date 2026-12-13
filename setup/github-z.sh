@@ -9,6 +9,7 @@
 #   branch main may deploy
 # - GITHUB_TOKEN read-only by default; workflows can't approve pull requests
 # - secret scanning with push protection
+# - a ruleset on main: a pull request with passing checks, no force-push
 # - variables for deploy.yml and the E4 recipient (age key in ~/syssec-lab)
 set -Eeuo pipefail
 
@@ -38,6 +39,24 @@ gh api -X PATCH "repos/$R" --input - >/dev/null <<'EOF'
  "secret_scanning_push_protection": {"status": "enabled"}}}
 EOF
 
+# main: changes only through a pull request whose checks passed (no
+# approving review: there is one maintainer), no force-push, no deletion.
+if ! gh api "repos/$R/rulesets" --jq '.[].name' | grep -qx main; then
+	gh api -X POST "repos/$R/rulesets" --input - >/dev/null <<'EOF'
+{"name": "main", "target": "branch", "enforcement": "active",
+ "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+ "rules": [
+  {"type": "deletion"},
+  {"type": "non_fast_forward"},
+  {"type": "pull_request", "parameters": {"required_approving_review_count": 0,
+   "dismiss_stale_reviews_on_push": true, "require_code_owner_review": false,
+   "require_last_push_approval": false, "required_review_thread_resolution": false}},
+  {"type": "required_status_checks", "parameters": {"strict_required_status_checks_policy": false,
+   "required_status_checks": [{"context": "test"}, {"context": "gitleaks"}, {"context": "e2e"}]}}
+ ]}
+EOF
+fi
+
 if [ ! -s "$lab/age.key" ]; then
 	age-keygen -o "$lab/age.key" 2>/dev/null
 fi
@@ -54,5 +73,6 @@ gh secret set CANARY_SECRET -R "$R" <"$lab/canary_z"
 echo "github-z: done."
 gh api "repos/$R/environments/production" --jq '{reviewers: [.protection_rules[].reviewers[]?.reviewer.login], prevent_self_review: [.protection_rules[].prevent_self_review], branch_policy: .deployment_branch_policy}'
 gh api "repos/$R" --jq '.security_and_analysis'
+gh api "repos/$R/rulesets" --jq '.[] | {name, enforcement}'
 gh variable list -R "$R"
 gh secret list -R "$R"

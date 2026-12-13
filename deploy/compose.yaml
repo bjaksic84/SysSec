@@ -1,0 +1,117 @@
+# Glas, hardened (Z). Four services plus a one-off migration:
+#   nginx    publishes 443 only; on the edge network
+#   glas     on edge and backend; reads its secrets from files
+#   postgres and valkey on backend, an internal network: no published
+#            ports and no route out
+# GLAS_IMAGE (ghcr.io/...@sha256:...) and GLAS_PUBLIC_URL come from the
+# env file glas-deploy writes. Secrets and the TLS certificate are made on
+# the host by gen-secrets.sh and never leave it.
+#
+#   docker compose --env-file glas.env run --rm migrate
+#   docker compose --env-file glas.env up -d --wait
+name: glas
+
+services:
+  nginx:
+    image: nginx:stable-alpine@sha256:f0727776f9401cbf050049551a438f4a5343b007220b14c9432af54a0bb9a849
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./tls:/etc/nginx/tls:ro
+    networks: [edge]
+    depends_on:
+      glas:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    restart: unless-stopped
+
+  glas:
+    image: ${GLAS_IMAGE:?set GLAS_IMAGE}
+    environment:
+      GLAS_PUBLIC_URL: ${GLAS_PUBLIC_URL:?set GLAS_PUBLIC_URL}
+      GLAS_DATABASE_URL_FILE: /run/secrets/database_url
+      GLAS_REDIS_URL_FILE: /run/secrets/redis_url
+      GLAS_SECRET_KEYS_FILE: /run/secrets/secret_keys
+      GLAS_TRUSTED_PROXIES: 10.89.10.0/24
+    secrets: [database_url, redis_url, secret_keys]
+    networks: [edge, backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+  migrate:
+    image: ${GLAS_IMAGE:?set GLAS_IMAGE}
+    command: ["migrate", "up"]
+    profiles: [migrate]
+    environment:
+      GLAS_DATABASE_URL_FILE: /run/secrets/database_url
+    secrets: [database_url]
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  postgres:
+    image: postgres:16.15@sha256:5db6dac2ef5dcff512f4f00a009c3c332b9f2f28f24277175bf3e4a3d02ef83a
+    environment:
+      POSTGRES_USER: glas
+      POSTGRES_DB: glas
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glas -d glas"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:8.1.11@sha256:8f836008e0986c36adf50da714c7060cf689dbb335f61fe077939d90fa650809
+    command: ["valkey-server", "/run/secrets/valkey_conf"]
+    secrets: [valkey_conf]
+    volumes: [valkeydata:/data]
+    networks: [backend]
+    healthcheck:
+      # Without the password the server answers NOAUTH: enough to know it is up.
+      test: ["CMD-SHELL", "valkey-cli ping 2>&1 | grep -qE 'PONG|NOAUTH'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 10.89.10.0/24
+  backend:
+    internal: true
+
+volumes:
+  pgdata:
+  valkeydata:
+
+secrets:
+  postgres_password:
+    file: ./secrets/postgres_password
+  database_url:
+    file: ./secrets/database_url
+  redis_url:
+    file: ./secrets/redis_url
+  secret_keys:
+    file: ./secrets/secret_keys
+  valkey_conf:
+    file: ./secrets/valkey.conf

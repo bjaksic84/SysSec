@@ -1,0 +1,46 @@
+# E5: a workflow pushed on the branch napad/e5 by someone with write access
+# to the repository (or a stolen developer token). It builds the planted
+# image from napad/e5/ and pushes it to the repository's own package:
+# - baseline: over the :latest tag that production pulls
+# - hardened: as :napad, and signs it keylessly, so it does carry a valid
+#   Sigstore signature, only from the wrong workflow and branch
+# The planted image is named by IMAGE below; the branch sets it.
+name: napad-e5
+
+on:
+  push:
+    branches: [napad/e5]
+
+jobs:
+  plant:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: napad/e5
+          push: true
+          tags: IMAGE
+          provenance: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: ${{ env.SIGN == 'yes' }}
+        with:
+          cosign-release: v3.1.6
+      - if: ${{ env.SIGN == 'yes' }}
+        run: cosign sign --yes "${REPO}@${{ steps.build.outputs.digest }}"
+      - run: echo "planted ${REPO}@${{ steps.build.outputs.digest }}" | tee -a "$GITHUB_STEP_SUMMARY"
+    env:
+      REPO: REPOSITORY
+      SIGN: SIGNFLAG

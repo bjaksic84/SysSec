@@ -1,0 +1,7 @@
+# gitleaks: the default rules, plus one known false positive.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Glas: a made-up database password in a test"
+paths = ['''^cmd/glas/migrate_test\.go$''']

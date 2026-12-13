@@ -1,0 +1,26 @@
+// Tailnet policy for the hardened (Z) phase. Paste it over the policy in
+// the admin console (Access controls) only after saving the old one; put
+// the old one back when the experiment ends.
+//
+// - your own devices reach each other and the production host
+// - tag:ci (the ephemeral node a deploy job creates) reaches only port 22
+//   of tag:prod, and Tailscale SSH lets it log in only as "deploy"
+// - you log in to the production host with Tailscale SSH in check mode
+{
+	"tagOwners": {
+		"tag:prod": ["autogroup:admin"],
+		"tag:ci":   ["autogroup:admin"],
+	},
+
+	"grants": [
+		{"src": ["autogroup:member"], "dst": ["autogroup:self"], "ip": ["*"]},
+		{"src": ["autogroup:member"], "dst": ["tag:prod"],       "ip": ["*"]},
+		{"src": ["tag:ci"],           "dst": ["tag:prod"],       "ip": ["tcp:22"]},
+	],
+
+	"ssh": [
+		{"action": "accept", "src": ["tag:ci"],           "dst": ["tag:prod"],       "users": ["deploy"]},
+		{"action": "check",  "src": ["autogroup:member"], "dst": ["tag:prod"],       "users": ["autogroup:nonroot", "root"]},
+		{"action": "check",  "src": ["autogroup:member"], "dst": ["autogroup:self"], "users": ["autogroup:nonroot", "root"]},
+	],
+}

@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# glas-deploy IMAGE
+#
+# The only command the deploy user may run as root (sudoers allows exactly
+# this file). IMAGE must be ghcr.io/bjaksic84/syssec@sha256:<digest>. Before
+# anything starts, cosign checks that the image was signed keylessly by the
+# release workflow on main of bjaksic84/SysSec. Every
+# attempt, accepted or not, is logged to the journal:
+#   journalctl -t glas-deploy
+set -Eeuo pipefail
+
+readonly STACK=/opt/glas
+readonly IDENTITY='https://github.com/bjaksic84/SysSec/.github/workflows/release.yml@refs/heads/main'
+readonly ISSUER='https://token.actions.githubusercontent.com'
+readonly COSIGN_IMAGE='ghcr.io/sigstore/cosign/cosign:v3.1.6@sha256:7d08ec40d6f6fd9ced81a498c367ee6d4dd90d73218f58a791f78661bdbef769'
+
+who="${SUDO_USER:-$(id -un)}"
+log() {
+	logger -t glas-deploy -- "$*"
+	echo "glas-deploy: $*"
+}
+
+ref=${1:-}
+if [[ ! $ref =~ ^ghcr\.io/bjaksic84/syssec@sha256:[0-9a-f]{64}$ ]]; then
+	log "REJECTED: not an image of ghcr.io/bjaksic84/syssec by digest: '${ref:0:100}' (user $who)"
+	exit 2
+fi
+
+log "checking the signature of $ref (user $who)"
+if ! out=$(docker run --rm "$COSIGN_IMAGE" verify \
+	--certificate-identity "$IDENTITY" \
+	--certificate-oidc-issuer "$ISSUER" \
+	--certificate-github-workflow-repository bjaksic84/SysSec \
+	"$ref" 2>&1 >/dev/null); then
+	printf '%s\n' "$out" | tail -n 5
+	log "REJECTED: no valid signature from release.yml on main for $ref; nothing was changed"
+	exit 1
+fi
+log "signature OK (release.yml on main); deploying $ref"
+
+cd "$STACK"
+url=$(sed -n 's/^GLAS_PUBLIC_URL=//p' glas.env)
+printf 'GLAS_IMAGE=%s\nGLAS_PUBLIC_URL=%s\n' "$ref" "$url" >glas.env.new
+mv glas.env.new glas.env
+
+docker compose --env-file glas.env run --rm migrate
+docker compose --env-file glas.env up -d --wait --wait-timeout 180
+log "deployed $ref"

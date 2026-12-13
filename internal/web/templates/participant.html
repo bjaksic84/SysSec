@@ -1,0 +1,52 @@
+{{define "title"}}{{.Page.Room.Title}} – Glas{{end}}
+
+{{/* An open room's page reloads every 5 s to show the poll and its results
+     (D-151), but not while the ballot form shows, so a choice isn't lost. */}}
+{{define "refresh"}}
+{{- if and .Page.Live (not .Page.Vote)}}
+<meta http-equiv="refresh" content="5; url=/r/{{.Page.Room.Code}}">
+{{- end}}
+{{- end}}
+
+{{define "content"}}
+{{- with .Page}}
+<h1>{{.Room.Title}}</h1>
+<p class="lede">Room <span class="mono">{{.Room.Code}}</span>{{if .Ended}}. This lecture has ended.{{end}}</p>
+{{- with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+<section id="live">
+{{- with .Vote}}
+<form class="vote" method="post" action="/r/{{$.Page.Room.Code}}/polls/{{.PollID}}/ballot">
+<fieldset>
+<legend>{{.Question}}</legend>
+<p class="hint">{{if .Multi}}Choose up to {{.MaxChoices}}.{{else}}Choose one.{{end}}</p>
+{{- range .Options}}
+<label class="choice"><input type="{{if $.Page.Vote.Multi}}checkbox{{else}}radio{{end}}" name="option" value="{{.ID}}"
+  {{- if .Checked}} checked{{end}}{{if not $.Page.Vote.Multi}} required{{end}}> {{.Label}}</label>
+{{- end}}
+</fieldset>
+<button type="submit">Vote</button>
+</form>
+{{- end}}
+{{- with .Shown}}
+{{- if not $.Page.Vote}}
+<h2>{{.Question}}</h2>
+<p class="meta">{{if eq .Status "closed"}}This poll has closed.{{else}}Open now.{{end}}</p>
+{{- end}}
+{{- with $.Page.Mine}}
+<p class="mine">You voted for {{.}}.</p>
+{{- end}}
+{{template "results" .}}
+{{- with $.Page.Note}}
+<p class="note">{{.}}</p>
+{{- end}}
+{{- if not $.Page.Ended}}
+<p><a href="/r/{{$.Page.Room.Code}}">Refresh results</a></p>
+{{- end}}
+{{- else}}
+<p class="note">No poll is open right now. Reload this page when your lecturer opens one.</p>
+{{- end}}
+</section>
+{{- end}}
+{{end}}

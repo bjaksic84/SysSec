@@ -1,0 +1,42 @@
+{{define "title"}}Rooms – Glas{{end}}
+
+{{define "bodyclass"}} class="wide"{{end}}
+
+{{define "content"}}
+<h1>{{if and .Page .Page.ShowOwner}}Rooms{{else}}Your rooms{{end}}</h1>
+{{- with .Page}}
+{{- with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+<form class="create" method="post" action="/host/rooms">
+<label for="title">New room</label>
+<input id="title" name="title" type="text" required maxlength="120" autocomplete="off" value="{{.Title}}">
+<button type="submit">Create room</button>
+</form>
+{{- if .Rooms}}
+<table class="list">
+<thead><tr><th scope="col">Title</th><th scope="col">Code</th><th scope="col">Status</th>{{if .ShowOwner}}<th scope="col">Owner</th>{{end}}<th scope="col">Created</th></tr></thead>
+<tbody>
+{{- range .Rooms}}
+<tr><td><a href="/host/rooms/{{.ID}}">{{.Title}}</a></td><td class="mono">{{.Code}}</td><td>{{.Status}}</td>{{if $.Page.ShowOwner}}<td>{{.Owner}}</td>{{end}}<td>{{.Created}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+{{- else}}
+<p class="lede">No rooms yet. Create one, and students join it with its code.</p>
+{{- end}}
+{{- with .Archived}}
+<details class="archived">
+<summary>Archived rooms</summary>
+<table class="list">
+<thead><tr><th scope="col">Title</th>{{if $.Page.ShowOwner}}<th scope="col">Owner</th>{{end}}<th scope="col">Created</th></tr></thead>
+<tbody>
+{{- range .}}
+<tr><td><a href="/host/rooms/{{.ID}}">{{.Title}}</a></td>{{if $.Page.ShowOwner}}<td>{{.Owner}}</td>{{end}}<td>{{.Created}}</td></tr>
+{{- end}}
+</tbody>
+</table>
+</details>
+{{- end}}
+{{- end}}
+{{end}}

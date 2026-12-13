@@ -1,0 +1,89 @@
+{{define "title"}}{{with .Page}}{{.Room.Title}} – {{end}}Glas{{end}}
+
+{{define "bodyclass"}} class="wide"{{end}}
+
+{{define "content"}}
+{{- with .Page}}
+<p class="crumb"><a href="/host">Rooms</a></p>
+<h1>{{.Room.Title}}</h1>
+{{- with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+<p><a href="/host/rooms/{{.Room.ID}}/export.csv" download>Export CSV</a> of the polls and results</p>
+{{- if .Room.Archived}}
+<p class="lede">This room is archived: its code is free again, maybe for another room, and nothing
+here can change.</p>
+{{- else}}
+<div class="join">
+<img class="qr" src="/host/rooms/{{.Room.ID}}/qr.png" alt="QR code of the join link" width="160" height="160">
+<p class="joinlabel">Join code</p>
+<p class="joincode">{{.Room.Code}}</p>
+<p>Students join at <a href="{{.JoinURL}}">{{.JoinURL}}</a>. The room is {{.Room.Status}}.</p>
+<p><a href="/host/rooms/{{.Room.ID}}/present" target="_blank" rel="noopener">Presenter view</a></p>
+</div>
+<h2 id="polls">Polls <span class="meta">{{.Participants}} joined</span></h2>
+<p><a href="/host/rooms/{{.Room.ID}}#polls">Refresh</a> to see new votes.</p>
+{{- range .Polls}}
+<section class="poll" id="poll-{{.ID}}">
+<h3><span class="pollno">{{.Number}}</span> <a href="/host/polls/{{.ID}}">{{.Question}}</a></h3>
+<p class="meta">{{template "pollmeta" .}}</p>
+{{- template "results" .}}
+{{- if $.Page.Room.Open}}
+<div class="actions">
+{{- if eq .Status "draft"}}
+<a href="/host/polls/{{.ID}}">Edit</a>
+{{- if $.Page.OpenQuestion}}
+<details class="confirm">
+<summary>Open…</summary>
+<form method="post" action="/host/polls/{{.ID}}/open"><input type="hidden" name="confirm" value="close"><button type="submit">Close poll {{$.Page.OpenNumber}}, “{{$.Page.OpenQuestion}}”, and open this one</button></form>
+</details>
+{{- else}}
+<form method="post" action="/host/polls/{{.ID}}/open"><button type="submit">Open</button></form>
+{{- end}}
+{{- else if eq .Status "open"}}
+<form method="post" action="/host/polls/{{.ID}}/close"><button type="submit">Close</button></form>
+{{- end}}
+<form method="post" action="/host/polls/{{.ID}}/duplicate"><button class="link" type="submit">Duplicate</button></form>
+{{- if not .First}}
+<form method="post" action="/host/polls/{{.ID}}/move"><input type="hidden" name="dir" value="up"><button class="link" type="submit">Move up</button></form>
+{{- end}}
+{{- if not .Last}}
+<form method="post" action="/host/polls/{{.ID}}/move"><input type="hidden" name="dir" value="down"><button class="link" type="submit">Move down</button></form>
+{{- end}}
+</div>
+{{- end}}
+</section>
+{{- else}}
+<p class="lede">No polls yet.</p>
+{{- end}}
+{{- if .Room.Open}}
+<details class="newpoll"{{if not .Polls}} open{{end}}>
+<summary>New poll</summary>
+<form class="stack" method="post" action="/host/rooms/{{.Room.ID}}/polls">
+{{- template "pollform" .Draft}}
+<button type="submit">Create poll</button>
+</form>
+</details>
+{{- end}}
+</div>
+{{- if .Room.Open}}
+<h2>Title</h2>
+<form class="stack" method="post" action="/host/rooms/{{.Room.ID}}">
+<label for="title">Title</label>
+<input id="title" name="title" type="text" required maxlength="120" autocomplete="off" value="{{.Room.Title}}">
+<button type="submit">Save title</button>
+</form>
+{{- end}}
+<h2>Close or archive</h2>
+{{- if .Room.Open}}
+<p>Closing the room also closes its open poll. A closed room can't open again.</p>
+<form method="post" action="/host/rooms/{{.Room.ID}}/close"><button type="submit">Close room</button></form>
+{{- end}}
+<details class="confirm">
+<summary>Archive…</summary>
+<p>Archiving frees the code for another room and makes this one read only. It can't be undone.</p>
+<form method="post" action="/host/rooms/{{.Room.ID}}/archive"><button type="submit">Archive {{.Room.Title}}</button></form>
+</details>
+{{- end}}
+{{- end}}
+{{end}}

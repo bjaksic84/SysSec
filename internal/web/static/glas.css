@@ -1,0 +1,558 @@
+/* Glas: the one stylesheet (spec section 2).
+   --accent is not set here: glas serve puts ":root { --accent: ...; }" in
+   front of this file at startup, from version.Accent, so the blue and green
+   versions differ by image only. */
+
+:root {
+  --ink: #1f2a33;
+  --paper: #ffffff;
+  --chalk: #eef2f5;
+  --rule: #c5ced6;
+  --muted: #53606b;
+  --on-accent: #ffffff;
+
+  --font-body: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-code: ui-monospace, "SF Mono", "Cascadia Mono", "Roboto Mono", Menlo, Consolas, monospace;
+
+  /* A 1.25 scale on a 1.0625rem base. */
+  --step--1: 0.85rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.328rem;
+  --step-2: 1.66rem;
+  --step-3: 2.075rem;
+  --step-4: 2.594rem;
+
+  --space: 1rem;
+  --measure: 40rem;
+  --radius: 0.375rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.5;
+}
+
+/* One left-aligned column, sized for phones. */
+.masthead,
+.page,
+.colophon {
+  width: 100%;
+  max-width: calc(var(--measure) + 2 * var(--space));
+  margin-inline: auto;
+  padding-inline: var(--space);
+}
+
+/* Lecturer pages are wider: tables and panels, on a laptop or a projector. */
+.wide .masthead,
+.wide .page,
+.wide .colophon {
+  max-width: calc(64rem + 2 * var(--space));
+}
+
+.masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: calc(var(--space) * 0.5) var(--space);
+  padding-block: calc(var(--space) * 1.25) 0;
+}
+
+/* "Signed in as Ana · Sign out": quiet, beside the wordmark. */
+.session {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--space) * 0.75);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.signout {
+  margin: 0;
+}
+
+.wordmark {
+  color: var(--ink);
+  font-size: var(--step-1);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  border-bottom: 0.18em solid var(--accent);
+}
+
+.page {
+  flex: 1;
+  padding-block: calc(var(--space) * 2.5) calc(var(--space) * 3);
+}
+
+h1 {
+  margin: 0 0 calc(var(--space) * 0.5);
+  font-size: var(--step-3);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+
+p {
+  max-width: 65ch;
+}
+
+.lede {
+  margin: 0 0 calc(var(--space) * 2);
+  color: var(--muted);
+  font-size: var(--step-1);
+  line-height: 1.4;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+label {
+  display: block;
+  margin-bottom: calc(var(--space) * 0.5);
+  font-weight: 600;
+}
+
+/* The room code is the one bold element: monospace, so every character gets
+   the same cell, like the boxes on an exam form, and large enough to check
+   against the projector at a glance. */
+.code {
+  display: block;
+  width: 100%;
+  max-width: 8.4em;
+  padding: 0.2em 0 0.1em 0.35em;
+  color: var(--ink);
+  background: var(--chalk);
+  border: 0;
+  border-bottom: 0.1em solid var(--accent);
+  border-radius: var(--radius) var(--radius) 0 0;
+  font-family: var(--font-code);
+  font-size: var(--step-4);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+}
+
+button,
+.button {
+  display: inline-block;
+  margin-top: calc(var(--space) * 1.5);
+  padding: 0.7em 1.6em;
+  color: var(--on-accent);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius);
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+  filter: brightness(0.9);
+}
+
+/* A button that reads as a link, for "Sign out". */
+button.link {
+  margin: 0;
+  padding: 0;
+  color: var(--accent);
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Forms: a label above each field, one column. */
+.stack label {
+  margin-top: calc(var(--space) * 1.25);
+}
+
+.stack label:first-child {
+  margin-top: 0;
+}
+
+input[type="email"],
+input[type="password"],
+input[type="text"],
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.6em 0.75em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+/* One error line above the form. The accent bar and weight mark it, not a
+   new colour: the accent is the page's one strong colour. */
+.error {
+  margin: 0 0 calc(var(--space) * 1.5);
+  padding: 0.65em 0.9em;
+  background: var(--chalk);
+  border-left: 0.25rem solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-weight: 600;
+}
+
+/* The footer line the blue/green demo is judged by: version, host, accent. */
+.colophon {
+  padding-block: var(--space) calc(var(--space) * 1.5);
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.colophon p {
+  margin: 0;
+}
+
+.swatch {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  vertical-align: -0.05em;
+  background: var(--accent);
+  border-radius: 50%;
+}
+
+@media (min-width: 48rem) {
+  h1 {
+    font-size: var(--step-4);
+  }
+}
+
+/* Admin: links beside "Signed in as". */
+.admin {
+  display: flex;
+  gap: calc(var(--space) * 0.75);
+  font-weight: 600;
+}
+
+h2 {
+  margin: calc(var(--space) * 2.5) 0 var(--space);
+  font-size: var(--step-2);
+}
+
+/* Lists of users and audit events: rules between rows, no new colours. */
+.list {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.list th,
+.list td {
+  padding: 0.55em 0.75em 0.55em 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.list th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.actions form,
+.actions details {
+  display: inline-block;
+  margin: 0 var(--space) 0 0;
+}
+
+select {
+  padding: 0.35em 0.5em;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+button.small {
+  margin: 0 0 0 0.4em;
+  padding: 0.35em 0.9em;
+}
+
+/* "Disable…" opens to the button that does it: a misclick can't disable. */
+.confirm summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Rooms: the "new room" form on one line, and the join code, the panel's one
+   large element, in the same monospace cells as the start page's input. */
+.create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0 var(--space);
+  margin-bottom: calc(var(--space) * 2);
+}
+
+.create label {
+  flex-basis: 100%;
+}
+
+.create button {
+  margin-top: 0.5rem;
+}
+
+.mono {
+  font-family: var(--font-code);
+  letter-spacing: 0.1em;
+}
+
+.crumb {
+  margin: 0 0 calc(var(--space) * 0.5);
+  font-size: var(--step--1);
+}
+
+.joinlabel {
+  margin: calc(var(--space) * 1.5) 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.joincode {
+  margin: 0;
+  font-family: var(--font-code);
+  font-size: var(--step-4);
+  letter-spacing: 0.35em;
+}
+
+label.check {
+  margin-top: var(--space);
+  font-weight: 400;
+}
+
+fieldset {
+  margin: var(--space) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  font-weight: 600;
+}
+
+.archived {
+  margin-top: calc(var(--space) * 2);
+}
+
+/* Polls on the room panel: one block each, ruled off like list rows. The
+   QR code floats beside the join code on wide screens. */
+.qr {
+  display: block;
+  margin-top: var(--space);
+  image-rendering: pixelated;
+}
+
+@media (min-width: 48rem) {
+  .qr {
+    float: right;
+    margin: 0 0 var(--space) var(--space);
+  }
+}
+
+#polls {
+  clear: both;
+}
+
+.poll {
+  padding: var(--space) 0;
+  border-top: 1px solid var(--rule);
+}
+
+.poll h3 {
+  margin: 0;
+  font-size: var(--step-1);
+}
+
+.meta {
+  margin: 0.25em 0 0;
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+.poll .actions {
+  margin-top: calc(var(--space) * 0.75);
+}
+
+/* Results: counts and per-voter shares. <meter> draws the bar, since the CSP
+   forbids style attributes. */
+.results {
+  margin-top: calc(var(--space) * 0.75);
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.results th,
+.results td {
+  padding: 0.3em 0.75em 0.3em 0;
+  text-align: left;
+}
+
+.results thead th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.results .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.results meter {
+  width: 8rem;
+}
+
+.voters {
+  margin: 0.25em 0 0;
+  font-size: var(--step--1);
+}
+
+.newpoll {
+  margin-top: calc(var(--space) * 1.5);
+}
+
+.newpoll summary {
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.options input {
+  margin-top: 0.4rem;
+}
+
+input.count {
+  width: 4.5em;
+  margin-top: 0.4rem;
+  padding: 0.35em 0.5em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.pollno {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The participant's page: a phone in a lecture hall. Each option is a whole
+   row to tap, and the vote button spans the width. */
+.vote .choice {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+  margin-top: calc(var(--space) * 0.5);
+  padding: 0.8em 0.9em;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.vote .choice input {
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.vote button {
+  width: 100%;
+}
+
+.hint,
+.note,
+.mine {
+  margin-top: calc(var(--space) * 0.5);
+}
+
+.mine {
+  font-weight: 600;
+}
+
+/* No rule above may bring back an element with the hidden attribute. */
+[hidden] {
+  display: none !important;
+}
+
+/* The presenter view (D-105): the projector, read from the back of the
+   hall. The join block beside the poll on a wide screen; the session links
+   hidden; the footer stays, since the blue/green demo reads it. */
+.present .masthead,
+.present .page,
+.present .colophon {
+  max-width: calc(80rem + 2 * var(--space));
+}
+
+.present .session {
+  display: none;
+}
+
+.present h1 {
+  font-size: var(--step-4);
+}
+
+.present .board h2 {
+  font-size: var(--step-3);
+}
+
+.present .results {
+  font-size: var(--step-1);
+}
+
+.present .results meter {
+  width: 16rem;
+}
+
+.present .qr {
+  float: none;
+  width: 16rem;
+  height: auto;
+}
+
+.present .joincode {
+  font-size: calc(var(--step-4) * 1.5);
+}
+
+@media (min-width: 60rem) {
+  .stage {
+    display: grid;
+    grid-template-columns: 18rem 1fr;
+    gap: calc(var(--space) * 3);
+    align-items: start;
+  }
+}

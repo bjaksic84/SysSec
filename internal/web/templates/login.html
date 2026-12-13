@@ -1,0 +1,16 @@
+{{define "title"}}Sign in – Glas{{end}}
+
+{{define "content"}}
+<h1>Sign in to Glas</h1>
+<p class="lede">For lecturers and admins. Students join a room with its code on the <a href="/">start page</a>.</p>
+{{- with .Page.Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+<form class="stack" method="post" action="/login">
+<label for="email">Email</label>
+<input id="email" name="email" type="email" required autocomplete="username" maxlength="254" value="{{.Page.Email}}">
+<label for="password">Password</label>
+<input id="password" name="password" type="password" required autocomplete="current-password" maxlength="128">
+<button type="submit">Sign in</button>
+</form>
+{{end}}

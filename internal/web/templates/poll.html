@@ -1,0 +1,24 @@
+{{define "title"}}{{with .Page}}{{.Poll.Question}} – {{end}}Glas{{end}}
+
+{{define "bodyclass"}} class="wide"{{end}}
+
+{{define "content"}}
+{{- with .Page}}
+<p class="crumb"><a href="/host/rooms/{{.Room.ID}}#polls">{{.Room.Title}}</a></p>
+<h1>{{.Poll.Question}}</h1>
+<p class="meta">{{template "pollmeta" .Poll}}</p>
+{{- with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}
+{{- if .Editable}}
+<form class="stack" method="post" action="/host/polls/{{.Poll.ID}}">
+{{- template "pollform" .Draft}}
+<button type="submit">Save poll</button>
+</form>
+{{- else}}
+<p class="lede">This poll is {{if eq .Poll.Status "draft"}}a draft{{else}}{{.Poll.Status}}{{end}}{{if not .Room.Open}} and its room is {{.Room.Status}}{{end}}, so it can't change: only a
+draft in an open room can. To ask it again, or with changes, duplicate it on the room's page.</p>
+{{- template "results" .Poll}}
+{{- end}}
+{{- end}}
+{{end}}

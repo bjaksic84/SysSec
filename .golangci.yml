@@ -1,0 +1,35 @@
+# golangci-lint v2 configuration. The version is pinned in .golangci-lint-version.
+version: "2"
+
+run:
+  # Integration tests (D-037) are linted too.
+  build-tags:
+    - integration
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - nolintlint
+    - unconvert
+    - usestdlibvars
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # Tests build paths and commands from variables on purpose, and
+      # httptest.NewRequest builds in-memory requests that never reach the
+      # network, so they need no context. Network calls in tests still use
+      # NewRequestWithContext.
+      - path: _test\.go
+        linters:
+          - gosec
+          - noctx

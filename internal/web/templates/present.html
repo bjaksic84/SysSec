@@ -1,0 +1,44 @@
+{{define "title"}}{{with .Page}}{{.Room.Title}} – {{end}}Glas{{end}}
+
+{{define "bodyclass"}} class="present"{{end}}
+
+{{/* The presenter view (D-105) reloads every 3 s while the room is open
+     (D-151). */}}
+{{define "refresh"}}
+{{- if .Page.Live}}
+<meta http-equiv="refresh" content="3; url=/host/rooms/{{.Page.Room.ID}}/present">
+{{- end}}
+{{- end}}
+
+{{define "content"}}
+{{- with .Page}}
+<h1>{{.Room.Title}}</h1>
+{{- if .Room.Archived}}
+<p class="lede">This room is archived.</p>
+{{- else}}
+<div class="stage">
+<div class="join">
+<img class="qr" src="/host/rooms/{{.Room.ID}}/qr.png" alt="QR code of the join link" width="160" height="160">
+<p class="joinlabel">Join code</p>
+<p class="joincode">{{.Room.Code}}</p>
+<p class="joinurl">{{.JoinURL}}</p>
+</div>
+<div class="board">
+<p class="lede">Room <span class="mono">{{.Room.Code}}</span>{{if .Ended}}. This lecture has ended.{{end}}</p>
+<section id="live">
+{{- with .Shown}}
+<h2>{{.Question}}</h2>
+<p class="meta">{{if eq .Status "closed"}}This poll has closed.{{else}}Open now.{{end}}</p>
+{{- template "results" .}}
+{{- with $.Page.Note}}
+<p class="note">{{.}}</p>
+{{- end}}
+{{- else}}
+<p class="note">No poll is open right now.</p>
+{{- end}}
+</section>
+</div>
+</div>
+{{- end}}
+{{- end}}
+{{end}}

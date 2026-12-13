@@ -1,0 +1,42 @@
+{{/* Pieces that several pages share. Every page is parsed with this file. */}}
+
+{{define "pollform"}}
+<label for="question">Question</label>
+<input id="question" name="question" type="text" required maxlength="200" autocomplete="off" value="{{.Question}}">
+<fieldset>
+<legend>Students pick</legend>
+<label class="check"><input type="radio" name="kind" value="single"{{if ne .Kind "multi"}} checked{{end}}> One option</label>
+<label class="check"><input type="radio" name="kind" value="multi"{{if eq .Kind "multi"}} checked{{end}}> Several options, at most</label>
+<input class="count" name="max_choices" type="number" min="2" max="10" value="{{.MaxChoices}}" aria-label="The most options a student picks">
+</fieldset>
+<fieldset>
+<legend>Students see the results</legend>
+<label class="check"><input type="radio" name="results_visibility" value="live"{{if or (eq .Visibility "live") (eq .Visibility "")}} checked{{end}}> While the poll is open</label>
+<label class="check"><input type="radio" name="results_visibility" value="after_close"{{if eq .Visibility "after_close"}} checked{{end}}> Once it closes</label>
+<label class="check"><input type="radio" name="results_visibility" value="hidden"{{if eq .Visibility "hidden"}} checked{{end}}> Never; only I do</label>
+</fieldset>
+<fieldset class="options">
+<legend>Options, 2 to 10</legend>
+{{- range .Options}}
+<input name="option" type="text" maxlength="80" autocomplete="off" value="{{.}}" aria-label="Option">
+{{- end}}
+</fieldset>
+{{end}}
+
+{{define "pollmeta"}}{{.Status}} · {{if eq .Kind "multi"}}up to {{.MaxChoices}} options{{else}}one option{{end}} ·
+{{if eq .Visibility "live"}}results shown live{{else if eq .Visibility "after_close"}}results shown once closed{{else}}results for you only{{end}}{{end}}
+
+{{define "results"}}
+{{- if .Results}}
+<table class="results">
+<thead><tr><th scope="col">Option</th><th scope="col">Share of voters</th><th scope="col" class="num">Votes</th><th scope="col" class="num">%</th></tr></thead>
+<tbody>
+{{- range .Results}}
+<tr><th scope="row">{{.Label}}</th><td><meter min="0" max="100" value="{{.Percent}}">{{.Percent}}%</meter></td><td class="num">{{.Count}}</td><td class="num">{{.Percent}}%</td></tr>
+{{- end}}
+</tbody>
+</table>
+<p class="voters">{{.Voters}} {{if eq .Voters 1}}voter{{else}}voters{{end}}</p>
+{{- end}}
+{{end}}
+

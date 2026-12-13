@@ -1,0 +1,32 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{block "title" .}}Glas{{end}}</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{{asset "glas.css"}}">
+{{- with .User}}
+<script src="{{asset "session.js"}}" defer></script>
+{{- end}}
+{{- block "refresh" .}}{{end}}
+</head>
+<body{{block "bodyclass" .}}{{end}}>
+<header class="masthead">
+<a class="wordmark" href="/">Glas</a>
+{{- with .User}}
+<div class="session">
+<span>Signed in as {{.Name}}</span>
+<form class="signout" method="post" action="/logout"><button class="link" type="submit">Sign out</button></form>
+</div>
+{{- end}}
+</header>
+<main class="page">
+{{block "content" .}}{{end}}
+</main>
+<footer class="colophon">
+<p>Version {{.Version}}, served by {{.Host}}, accent <span class="swatch" aria-hidden="true"></span>&nbsp;{{.Accent}}</p>
+</footer>
+</body>
+</html>
+{{end}}

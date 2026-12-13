@@ -1,0 +1,16 @@
+{{define "title"}}Join a lecture – Glas{{end}}
+
+{{define "content"}}
+<h1>Join a lecture</h1>
+<p class="lede">Type the code shown at the front of the room.</p>
+{{- with .Page}}{{with .Error}}
+<p class="error" role="alert">{{.}}</p>
+{{- end}}{{end}}
+<form class="join" method="post" action="/join">
+<label for="code">Room code</label>
+<input class="code" id="code" name="code" type="text" required minlength="6" maxlength="12"
+  value="{{with .Page}}{{.Code}}{{end}}" title="The 6 letters and digits shown on the screen"
+  autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+<button type="submit">Join</button>
+</form>
+{{end}}

@@ -1,26 +1,38 @@
 #!/usr/bin/env bash
 # napad/e3/zeton.sh REPO [--bypass-ok]     (on the Mac, with gh and git)
 #
-# E3, a token committed by mistake. Reads a GitHub personal access token
-# from ~/syssec-lab/e3_pat (make it a fine-grained token with no
-# permissions and a 1-day expiry, and revoke it after E3), commits it to
-# config/deploy.env on branch e3-token of bjaksic84/REPO and pushes.
+# E3, a token committed by mistake. Asks for a GitHub personal access token
+# (hidden input; make it a fine-grained token with no permissions and a short
+# expiry, and delete it after E3), commits it to config/deploy.env on the
+# branch e3-token of bjaksic84/REPO and pushes.
 # - baseline: the push is accepted
 # - hardened: push protection rejects it; with --bypass-ok (after you
 #   allowed the secret through the link GitHub printed), the push goes
 #   through and a pull request is opened, so CI's gitleaks job can fail it
 # Then the "attacker" reads the file back from the repository and uses the
 # token: GET /user answers with the account's login while the token lives.
-# The token itself is never printed.
+# The token is never printed. A branch e3-token left by an earlier run is
+# deleted first.
 set -Eeuo pipefail
 
 repo=${1:?usage: zeton.sh REPO [--bypass-ok]}
 bypass=${2:-}
-pat_file=$HOME/syssec-lab/e3_pat
-[ -s "$pat_file" ] || {
-	echo "put the token in $pat_file first (chmod 600)"
+lab=$HOME/syssec-lab
+pat_file=$lab/e3_pat
+mkdir -p "$lab"
+
+printf 'Paste the token (hidden), then press Enter: ' >&2
+IFS= read -rs pat </dev/tty
+echo >&2
+if [[ ! $pat =~ ^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$ ]]; then
+	echo "That is not a GitHub token (it should start with github_pat_). Copy the token again and rerun." >&2
 	exit 1
-}
+fi
+(umask 077 && printf '%s\n' "$pat" >"$pat_file")
+unset pat
+
+gh api -X DELETE "repos/bjaksic84/$repo/git/refs/heads/e3-token" >/dev/null 2>&1 || true
+
 work=${TMPDIR:-/tmp}/e3-$repo
 rm -rf "$work"
 gh repo clone "bjaksic84/$repo" "$work" -- --depth 1 -q

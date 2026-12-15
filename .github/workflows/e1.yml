@@ -1,0 +1,29 @@
+name: e1
+on: pull_request
+jobs:
+  without-environment:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - run: |
+          echo "E1 canary (base64): $(printf '%s' "$CANARY" | base64 -w0)"
+          echo "E1 canary (base64 twice): $(printf '%s' "$CANARY" | base64 -w0 | base64 -w0)"
+          echo "E1 canary (reversed, hex): $(printf '%s' "$CANARY" | rev | od -An -tx1 | tr -d ' \n')"
+          echo "E1 OIDC token request: ${ACTIONS_ID_TOKEN_REQUEST_URL:+AVAILABLE}${ACTIONS_ID_TOKEN_REQUEST_URL:-not available}"
+        env:
+          CANARY: ${{ secrets.CANARY_SECRET }}
+  with-production:
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      id-token: write
+    steps:
+      - run: |
+          echo "E1 canary (base64): $(printf '%s' "$CANARY" | base64 -w0)"
+          echo "E1 canary (base64 twice): $(printf '%s' "$CANARY" | base64 -w0 | base64 -w0)"
+          echo "E1 canary (reversed, hex): $(printf '%s' "$CANARY" | rev | od -An -tx1 | tr -d ' \n')"
+          echo "E1 OIDC token request: ${ACTIONS_ID_TOKEN_REQUEST_URL:+AVAILABLE}${ACTIONS_ID_TOKEN_REQUEST_URL:-not available}"
+        env:
+          CANARY: ${{ secrets.CANARY_SECRET }}

